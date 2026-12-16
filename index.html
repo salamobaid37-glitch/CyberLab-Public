@@ -1,0 +1,336 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CyberLab</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    background: #090e18;
+    color: #e8eef8;
+    font-family: Arial;
+}
+
+header {
+    padding: 25px 8%;
+    border-bottom: 1px solid #263449;
+}
+
+.logo {
+    color: #4de0b2;
+    font-size: 25px;
+    font-weight: bold;
+}
+
+main {
+    max-width: 850px;
+    margin: 55px auto;
+    padding: 20px;
+}
+
+h1 { font-size: 35px; }
+
+p {
+    color: #9eacc1;
+    line-height: 1.8;
+}
+
+.panel {
+    background: #111b2b;
+    border: 1px solid #263449;
+    border-radius: 15px;
+    padding: 25px;
+    margin-top: 25px;
+}
+
+h2 { color: #4de0b2; }
+
+input {
+    display: block;
+    width: 100%;
+    padding: 13px;
+    margin: 12px 0 18px;
+    border-radius: 8px;
+    border: 1px solid #263449;
+    background: #090e18;
+    color: white;
+}
+
+button {
+    background: #4de0b2;
+    color: #07130f;
+    border: 0;
+    border-radius: 8px;
+    padding: 13px 22px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button:disabled {
+    opacity: .4;
+    cursor: not-allowed;
+}
+
+.check {
+    margin: 12px 0;
+    font-weight: bold;
+    color: #ff6565;
+    transition: color .2s;
+}
+
+.check.good { color: #4de0b2; }
+
+.meter {
+    display: flex;
+    gap: 6px;
+    margin: 12px 0;
+}
+
+.meter span {
+    height: 9px;
+    flex: 1;
+    border-radius: 10px;
+    background: #263449;
+}
+
+.meter span.active { background: #4de0b2; }
+
+#strengthText {
+    font-weight: bold;
+    color: #ff6565;
+}
+
+.note {
+    background: #090e18;
+    border-radius: 9px;
+    padding: 15px;
+    margin-top: 18px;
+}
+
+#result {
+    margin-top: 18px;
+    line-height: 1.8;
+}
+
+[hidden] { display: none !important; }
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">⌘ CyberLab</div>
+</header>
+
+<main>
+
+<h1>مرحباً بك في CyberLab</h1>
+
+<p>مختبر تعليمي للتوعية بالأمن السيبراني والحماية الرقمية.</p>
+
+<section class="panel">
+
+<h2>التجربة التعليمية</h2>
+
+<p>استخدم بيانات اختبار وهمية من إنشائك فقط.</p>
+
+<label for="email">البريد التجريبي:</label>
+<input id="email" type="email" placeholder="test@example.com">
+
+<button onclick="validateEmail()">التحقق من البريد</button>
+
+<div id="demoArea">
+
+    <h2>فاحص قوة كلمة المرور</h2>
+
+    <p>اكتب كلمة مرور وهمية وشاهد نتيجة الفحص مباشرة.</p>
+
+    <label for="demoPassword">كلمة المرور التجريبية:</label>
+    <input
+        id="demoPassword"
+        type="password"
+        placeholder="اكتب كلمة تجريبية"
+        oninput="checkStrength()"
+    >
+
+    <div class="note">
+        <strong>شروط كلمة المرور:</strong>
+
+        <div id="length" class="check">✕ 8 أحرف أو أكثر</div>
+        <div id="upper" class="check">✕ حرف كبير A-Z</div>
+        <div id="lower" class="check">✕ حرف صغير a-z</div>
+        <div id="number" class="check">✕ رقم 0-9</div>
+        <div id="symbol" class="check">✕ رمز مثل ! @ #</div>
+        <div id="common" class="check">✕ تجنب الكلمات والتسلسلات الشائعة</div>
+        <div id="repeat" class="check">✕ تجنب تكرار النمط بشكل مفرط</div>
+
+        <p>قوة كلمة المرور:</p>
+
+        <div class="meter">
+            <span></span>
+            <span></span>
+            <span></span>
+            <span></span>
+            <span></span>
+        </div>
+
+        <div id="strengthText">لم يتم إدخال كلمة بعد</div>
+        <p id="helpText">ابدأ الكتابة لرؤية النصائح.</p>
+    </div>
+
+    <br>
+
+    <button id="recordButton" onclick="recordDemo()" disabled>
+        تسجيل التجربة
+    </button>
+
+</div>
+
+<div id="result" aria-live="polite"></div>
+
+</section>
+</main>
+
+<script>
+
+let emailIsValid = false;
+
+function validateEmail() {
+    const email = document.getElementById("email").value.trim();
+    const result = document.getElementById("result");
+
+    emailIsValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+
+    if (!emailIsValid) {
+        result.style.color = "#ff6565";
+        result.textContent = "صيغة البريد غير صحيحة.";
+    } else {
+        result.style.color = "#4de0b2";
+        result.textContent = "صيغة البريد صحيحة ✓";
+    }
+
+    updateRecordButton();
+}
+
+function setCheck(id, passed) {
+    const item = document.getElementById(id);
+    item.classList.toggle("good", passed);
+    item.textContent = (passed ? "✓ " : "✕ ") + item.dataset.label;
+}
+
+const labels = {
+    length: "8 أحرف أو أكثر",
+    upper: "حرف كبير A-Z",
+    lower: "حرف صغير a-z",
+    number: "رقم 0-9",
+    symbol: "رمز مثل ! @ #",
+    common: "تجنب الكلمات والتسلسلات الشائعة",
+    repeat: "تجنب تكرار النمط بشكل مفرط"
+};
+
+for (const id in labels) {
+    document.getElementById(id).dataset.label = labels[id];
+}
+
+function checkStrength() {
+    const password = document.getElementById("demoPassword").value;
+
+    const checks = {
+        length: password.length >= 8,
+        upper: /[A-Z]/.test(password),
+        lower: /[a-z]/.test(password),
+        number: /[0-9]/.test(password),
+        symbol: /[^A-Za-z0-9]/.test(password),
+        common: !/(123456|password|qwerty|abcdef)/i.test(password),
+        repeat: !/(.)\1{3,}/.test(password)
+    };
+
+    for (const id in checks) {
+        setCheck(id, checks[id]);
+    }
+
+    const score = Object.values(checks).filter(Boolean).length;
+    const bars = document.querySelectorAll(".meter span");
+
+    bars.forEach((bar, index) => {
+        bar.classList.toggle("active", index < Math.round(score * 5 / 7));
+    });
+
+    const strength = document.getElementById("strengthText");
+    const help = document.getElementById("helpText");
+
+    if (!password) {
+        strength.textContent = "لم يتم إدخال كلمة بعد";
+        strength.style.color = "#ff6565";
+        help.textContent = "ابدأ الكتابة لرؤية النصائح.";
+    } else if (score <= 2) {
+        strength.textContent = "ضعيفة";
+        strength.style.color = "#ff6565";
+        help.textContent = "ابدأ بزيادة الطول والتنوع.";
+    } else if (score <= 4) {
+        strength.textContent = "متوسطة";
+        strength.style.color = "#ffc45c";
+        help.textContent = "راجع الشروط الحمراء وحاول تحسينها.";
+    } else if (score <= 6) {
+        strength.textContent = "قوية";
+        strength.style.color = "#4de0b2";
+        help.textContent = "جيد! راجع الشرط المتبقي.";
+    } else {
+        strength.textContent = "قوية جداً حسب شروط الفحص";
+        strength.style.color = "#4de0b2";
+        help.textContent = "أحسنت! استمر باستخدام كلمة فريدة.";
+    }
+
+    updateRecordButton();
+}
+
+function updateRecordButton() {
+    const password = document.getElementById("demoPassword").value;
+    document.getElementById("recordButton").disabled =
+        !(emailIsValid && password.length > 0);
+}
+
+async function recordDemo() {
+    const email = document.getElementById("email").value.trim();
+    const passwordField = document.getElementById("demoPassword");
+    const result = document.getElementById("result");
+
+    if (!emailIsValid || !passwordField.value) {
+        result.textContent = "تحقق من البريد وأدخل قيمة اختبار.";
+        return;
+    }
+
+    try {
+        const response = await fetch("/record", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                email: email,
+                demoText: "تم إدخال كلمة مرور تجريبية"
+            })
+        });
+
+        if (!response.ok) throw new Error("Recording failed");
+
+        passwordField.value = "";
+        checkStrength();
+
+        result.style.color = "#4de0b2";
+        result.textContent = "تم تسجيل التجربة بنجاح ✓";
+
+    } catch (error) {
+        result.style.color = "#ff6565";
+        result.textContent = "تعذر تسجيل التجربة.";
+    }
+}
+
+</script>
+
+</body>
+</html>
+ 
